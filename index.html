@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>算法茧房 · 一页看懂</title>
+<meta name="description" content="算法茧房：算法如何把我们裹进越来越窄的信息壳里。含互动模拟器、三步闭环、健康信息茧房与破茧方法。">
+<style>
+/* ============ 设计变量 ============ */
+:root{
+  --paper:#FBF7EF;
+  --paper-2:#F4EDDF;
+  --ink:#16130E;
+  --ink-2:#4A4034;
+  --ink-3:#8A7B66;
+  --gold:#A87A21;
+  --gold-l:#C79A3C;
+  --cocoon:#EADCC0;
+  --rule:rgba(22,19,14,.12);
+  --danger:#9E3B2B;
+  --max:1040px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--paper);color:var(--ink);
+  font-family:"Noto Sans SC","Microsoft YaHei","PingFang SC",system-ui,sans-serif;
+  font-size:16px;line-height:1.85;
+  -webkit-font-smoothing:antialiased;
+  background-image:
+    repeating-linear-gradient(90deg, rgba(22,19,14,.022) 0 1px, transparent 1px 3px);
+}
+h1,h2,h3,h4,.serif{font-family:"Noto Serif SC","Songti SC",Georgia,serif}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 28px}
+section{padding:84px 0;border-top:1px solid var(--rule);position:relative}
+section:first-of-type{border-top:none}
+a{color:var(--gold);text-underline-offset:3px;text-decoration-thickness:1px}
+
+/* ============ 顶部进度条 ============ */
+#bar{position:fixed;top:0;left:0;height:2px;background:var(--gold);width:0;z-index:99;transition:width .1s linear}
+
+/* ============ 页头 ============ */
+.top{display:flex;justify-content:space-between;align-items:center;
+  padding:22px 0;border-bottom:1px solid var(--rule);font-size:12.5px;letter-spacing:.08em;color:var(--ink-3)}
+.top b{color:var(--ink);font-weight:600}
+.top .dot{color:var(--gold)}
+
+/* ============ HERO ============ */
+.hero{padding:76px 0 64px;display:grid;grid-template-columns:1.15fr .85fr;gap:48px;align-items:center}
+.kicker{font-size:11.5px;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);font-weight:700;margin:0 0 22px}
+h1{font-size:clamp(52px,8.2vw,92px);line-height:1.02;margin:0 0 6px;letter-spacing:.02em;font-weight:900}
+.pinyin{font-size:13px;letter-spacing:.34em;color:var(--ink-3);margin:0 0 26px;text-transform:uppercase}
+.hero .sub{font-size:clamp(17px,2vw,20px);color:var(--ink-2);margin:0;max-width:31em;line-height:1.9}
+.hero .sub em{font-style:normal;color:var(--ink);font-weight:700;background:linear-gradient(transparent 62%,var(--cocoon) 62%);padding:0 2px}
+.hero-meta{margin-top:34px;display:flex;gap:26px;flex-wrap:wrap;font-size:12.5px;color:var(--ink-3);letter-spacing:.04em}
+.hero-meta b{display:block;font-family:"Noto Serif SC",serif;font-size:15px;color:var(--ink);letter-spacing:0;font-weight:700}
+
+/* 茧 图形 */
+.cocoon-stage{position:relative;aspect-ratio:1/1;display:grid;place-items:center}
+.cocoon-stage svg{width:100%;height:auto;overflow:visible}
+.ring{fill:none;stroke:var(--gold);stroke-opacity:.5;stroke-width:1;transform-origin:200px 200px;animation:spin 46s linear infinite}
+.ring:nth-child(2){animation-duration:34s;stroke-opacity:.62}
+.ring:nth-child(3){animation-duration:26s;stroke-opacity:.75}
+.ring:nth-child(4){animation-duration:20s;stroke-opacity:.88}
+.ring.rev{animation-direction:reverse}
+@keyframes spin{to{transform:rotate(360deg)}}
+.dot{fill:var(--gold);opacity:.75}
+.core{fill:var(--ink)}
+.core-lbl{font-family:"Noto Serif SC",serif;font-size:17px;fill:var(--paper);font-weight:900;letter-spacing:.1em}
+
+/* ============ 大字引言 ============ */
+.pull{font-family:"Noto Serif SC",serif;font-size:clamp(25px,3.7vw,40px);line-height:1.62;font-weight:700;margin:0;letter-spacing:.01em}
+.pull mark{background:none;color:var(--gold);position:relative}
+
+/* ============ 通用小标题 ============ */
+.h2row{display:flex;align-items:baseline;gap:18px;margin:0 0 12px}
+.h2num{font-family:"Noto Serif SC",serif;font-size:13px;color:var(--gold);letter-spacing:.14em;font-weight:700;white-space:nowrap;padding-top:6px}
+h2{font-size:clamp(26px,3.6vw,38px);line-height:1.3;margin:0 0 10px;font-weight:900;letter-spacing:.01em}
+.dek{font-size:16.5px;color:var(--ink-2);margin:0 0 40px;max-width:44em}
+
+/* ============ 模拟器 ============ */
+.sim{background:var(--paper-2);border:1px solid var(--rule);padding:34px 32px 30px;position:relative;overflow:hidden}
+.sim::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(circle at 85% 12%, rgba(199,154,60,.13), transparent 55%)}
+.simhead{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;margin-bottom:8px}
+.simhead h3{margin:0;font-size:20px;font-weight:900}
+.simhead .hint{font-size:12.5px;color:var(--ink-3)}
+.slidrow{display:flex;align-items:center;gap:18px;margin:24px 0 10px;flex-wrap:wrap}
+input[type=range]{-webkit-appearance:none;appearance:none;flex:1;min-width:220px;height:3px;background:var(--ink-3);border-radius:2px;outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;
+  background:var(--paper);border:2px solid var(--gold);cursor:grab;box-shadow:0 1px 6px rgba(0,0,0,.14)}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--paper);border:2px solid var(--gold);cursor:grab}
+.strictval{font-family:"Noto Serif SC",serif;font-size:22px;font-weight:900;min-width:5.4em;text-align:right}
+.readout{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;
+  border-top:1px solid var(--rule);padding-top:14px;margin-top:16px;font-size:13.5px;color:var(--ink-2)}
+.readout strong{font-family:"Noto Serif SC",serif;font-size:20px;color:var(--ink)}
+.meter{height:5px;background:rgba(22,19,14,.1);margin-top:10px;overflow:hidden}
+.meter i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--gold-l));width:100%;transition:width .35s cubic-bezier(.2,.8,.2,1)}
+.grid-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:24px}
+.cc{border:1px solid var(--rule);background:var(--paper);padding:11px 12px;font-size:12.5px;line-height:1.5;
+  transition:opacity .32s ease,filter .32s ease,transform .32s ease;min-height:74px;display:flex;flex-direction:column;justify-content:space-between}
+.cc .t{font-weight:600}
+.cc .s{font-size:10.5px;color:var(--ink-3);letter-spacing:.04em}
+.cc.gone{opacity:.13;filter:grayscale(1) blur(1.2px);transform:scale(.975)}
+.cc.gone .t{text-decoration:line-through;text-decoration-color:rgba(158,59,43,.7)}
+.verdict{margin-top:20px;padding:16px 18px;border-left:3px solid var(--gold);background:rgba(199,154,60,.09);font-size:14px;color:var(--ink-2)}
+.verdict b{color:var(--ink)}
+
+/* ============ 三步闭环 ============ */
+.loop{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:1px solid var(--rule);background:var(--paper-2)}
+.loop>div{padding:30px 26px 32px;border-left:1px solid var(--rule)}
+.loop>div:first-child{border-left:none}
+.loop .n{font-family:"Noto Serif SC",serif;font-size:30px;color:var(--gold);font-weight:900;line-height:1;margin-bottom:14px}
+.loop h3{margin:0 0 10px;font-size:17.5px;font-weight:900}
+.loop p{margin:0;font-size:14px;color:var(--ink-2);line-height:1.8}
+.loop .closing{grid-column:1/-1;border-left:none;border-top:1px solid var(--rule);
+  background:var(--ink);color:var(--paper);display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.loop .closing span{font-family:"Noto Serif SC",serif;font-size:15px}
+.loop .closing em{font-style:normal;color:var(--gold-l)}
+
+/* ============ 概念辨析 ============ */
+.tbl{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:6px}
+.tbl th{text-align:left;font-weight:700;font-size:12px;letter-spacing:.1em;color:var(--ink-3);
+  padding:10px 12px;border-bottom:1.5px solid var(--ink)}
+.tbl td{padding:14px 12px;border-bottom:1px solid var(--rule);vertical-align:top;line-height:1.7}
+.tbl tr.hl td{background:rgba(199,154,60,.1)}
+.tbl td:first-child{font-weight:700;font-family:"Noto Serif SC",serif;font-size:14.5px;white-space:nowrap}
+
+/* ============ 数据 ============ */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--rule);border:1px solid var(--rule)}
+.stat{background:var(--paper);padding:28px 22px}
+.stat .v{font-family:"Noto Serif SC",serif;font-size:clamp(28px,4vw,42px);font-weight:900;line-height:1;letter-spacing:-.01em}
+.stat .v small{font-size:.42em;font-weight:700;margin-left:2px;color:var(--ink-2)}
+.stat .k{margin-top:10px;font-size:12.5px;color:var(--ink-2);line-height:1.6}
+.src{margin-top:14px;font-size:11.5px;color:var(--ink-3);line-height:1.7}
+
+/* ============ 专业视角 ============ */
+.split{display:grid;grid-template-columns:1fr 1fr;gap:44px;align-items:start}
+.quote{border-left:3px solid var(--danger);padding:4px 0 4px 20px;margin:0 0 22px;font-size:14.5px;color:var(--ink-2);line-height:1.85}
+.quote cite{display:block;font-style:normal;font-size:12px;color:var(--ink-3);margin-top:8px;letter-spacing:.02em}
+.risk{list-style:none;padding:0;margin:0}
+.risk li{padding:13px 0 13px 30px;border-bottom:1px solid var(--rule);font-size:14px;color:var(--ink-2);position:relative}
+.risk li::before{content:"▸";position:absolute;left:6px;color:var(--danger);font-size:13px;top:14px}
+.risk li b{color:var(--ink)}
+.card-note{border:1px solid var(--rule);background:var(--paper-2);padding:24px 24px 22px;margin-top:22px}
+.card-note h4{margin:0 0 10px;font-size:15px;font-weight:900}
+.card-note p{margin:0;font-size:13.5px;color:var(--ink-2)}
+
+/* ============ 自测 ============ */
+.quiz{border:1px solid var(--ink);padding:32px;display:grid;grid-template-columns:1fr 1fr;gap:36px;align-items:center}
+.quiz .fields{display:flex;flex-direction:column;gap:12px}
+.qrow{display:flex;align-items:center;gap:12px;font-size:14px}
+.qrow span{width:4.6em;color:var(--ink-3);font-size:13px}
+.qrow input{width:70px;padding:7px 10px;border:1px solid var(--rule);background:var(--paper);font:inherit;font-size:14px;color:var(--ink)}
+.qrow input:focus{outline:2px solid var(--gold-l);outline-offset:-1px}
+.qrow i{font-style:normal;font-size:12.5px;color:var(--ink-3)}
+button{font:inherit;font-size:13.5px;padding:10px 20px;background:var(--ink);color:var(--paper);border:none;cursor:pointer;letter-spacing:.05em;transition:background .2s}
+button:hover{background:var(--gold)}
+.qout{font-size:14px;color:var(--ink-2);line-height:1.9}
+.qout .big{font-family:"Noto Serif SC",serif;font-size:44px;font-weight:900;line-height:1.1;display:block;margin-bottom:6px}
+.qout .big small{font-size:.36em;color:var(--ink-3);font-weight:600}
+
+/* ============ 破茧 ============ */
+.five{display:grid;grid-template-columns:repeat(5,1fr);gap:1px;background:var(--rule);border:1px solid var(--rule)}
+.five>div{background:var(--paper);padding:24px 18px}
+.five .i{font-family:"Noto Serif SC",serif;font-size:12px;color:var(--gold);letter-spacing:.14em;font-weight:700}
+.five h4{margin:8px 0 8px;font-size:15.5px;font-weight:900;line-height:1.4}
+.five p{margin:0;font-size:12.5px;color:var(--ink-2);line-height:1.75}
+
+/* ============ Tabs 三种表达 ============ */
+.tabs{display:flex;gap:0;border-bottom:1px solid var(--rule);flex-wrap:wrap}
+.tabs button{background:none;color:var(--ink-3);border:none;border-bottom:2px solid transparent;
+  padding:12px 20px;font-size:14px;letter-spacing:.03em;cursor:pointer}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--gold);font-weight:700}
+.tabs button:hover{color:var(--ink);background:none}
+.panel{padding:32px 0 0;display:none;max-width:46em}
+.panel.on{display:block;animation:fade .35s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.panel p{margin:0 0 15px;font-size:15px;line-height:1.95}
+.panel .tagline{color:var(--gold);font-weight:700;font-size:14px;letter-spacing:.02em}
+.xhs{background:#fff;border:1px solid var(--rule);padding:26px 26px 22px;font-size:14.5px;line-height:2}
+.xhs .ttl{font-weight:700;margin-bottom:12px}
+.xhs .tags{color:#3b6ea5;font-size:13px;margin-top:14px}
+
+/* ============ 参考 ============ */
+.refs{list-style:none;counter-reset:r;padding:0;margin:0;font-size:13px;color:var(--ink-2)}
+.refs li{counter-increment:r;padding:13px 0 13px 34px;position:relative;border-bottom:1px solid var(--rule);line-height:1.8}
+.refs li::before{content:"[" counter(r) "]";position:absolute;left:0;top:13px;color:var(--gold);font-weight:700;font-variant-numeric:tabular-nums}
+.refs li a{word-break:break-all}
+
+/* ============ 页脚 ============ */
+footer{padding:54px 0 66px;border-top:1px solid var(--rule);font-size:12.5px;color:var(--ink-3);line-height:1.9}
+footer b{color:var(--ink);font-weight:700}
+.foot-row{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-top:18px;padding-top:18px;border-top:1px solid var(--rule)}
+
+/* ============ 响应式 ============ */
+@media (max-width:900px){
+  .hero{grid-template-columns:1fr;gap:26px}
+  .cocoon-stage{max-width:330px;margin:0 auto;order:-1}
+  .grid-cards{grid-template-columns:repeat(2,1fr)}
+  .loop{grid-template-columns:1fr}
+  .loop>div{border-left:none;border-top:1px solid var(--rule)}
+  .loop>div:first-child{border-top:none}
+  .split{grid-template-columns:1fr;gap:32px}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .five{grid-template-columns:1fr 1fr}
+  .quiz{grid-template-columns:1fr;gap:22px}
+  section{padding:60px 0}
+}
+@media (max-width:560px){
+  .grid-cards{grid-template-columns:1fr 1fr}
+  .stats,.five{grid-template-columns:1fr}
+  .wrap{padding:0 20px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important;scroll-behavior:auto}
+}
+
+/* ===== 移动端加固 ===== */
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -4px;padding:0 4px}
+img,svg{max-width:100%}
+@media (max-width:600px){
+  .tbl{font-size:12px}
+  .tbl th,.tbl td{padding:10px 8px}
+  .tbl td:first-child{white-space:normal;font-size:13px}
+  .tbl td{line-height:1.6}
+  .sim{padding:22px 16px 20px}
+  .hero-meta{gap:16px}
+  .qout .big{font-size:34px}
+}
+</style>
+</head>
+<body>
+<div id="bar"></div>
+
+<div class="wrap">
+  <div class="top">
+    <div><b>算法茧房</b> <span class="dot">/</span> 一页看懂</div>
+    <div>科普单页 <span class="dot">·</span> 约 6 分钟读完</div>
+  </div>
+</div>
+
+<!-- ================= HERO ================= -->
+<header class="wrap hero">
+  <div>
+    <p class="kicker">Algorithmic Cocoon</p>
+    <h1>算法茧房</h1>
+    <p class="pinyin">suan fa jian fang</p>
+    <p class="sub">你以为是你在刷手机，<br>其实是算法在<em>刷你</em>。</p>
+    <div class="hero-meta">
+      <div><b>1 个概念</b>3 分钟讲清楚</div>
+      <div><b>16 种内容</b>试试被过滤的感觉</div>
+      <div><b>5 个动作</b>把壳拆开一条缝</div>
+    </div>
+  </div>
+  <div class="cocoon-stage" aria-hidden="true">
+    <svg viewBox="0 0 400 400" role="img" aria-label="层层收拢的茧形线条">
+      <ellipse class="ring" cx="200" cy="200" rx="188" ry="150"/>
+      <ellipse class="ring rev" cx="200" cy="200" rx="150" ry="188"/>
+      <ellipse class="ring" cx="200" cy="200" rx="126" ry="98"/>
+      <ellipse class="ring rev" cx="200" cy="200" rx="96" ry="122"/>
+      <ellipse class="ring" cx="200" cy="200" rx="62" ry="48"/>
+      <circle class="core" cx="200" cy="200" r="34"/>
+      <text class="core-lbl" x="200" y="206" text-anchor="middle">你</text>
+      <circle class="dot" cx="318" cy="112" r="3.4"/>
+      <circle class="dot" cx="86" cy="292" r="3"/>
+      <circle class="dot" cx="296" cy="286" r="2.6"/>
+      <circle class="dot" cx="104" cy="128" r="2.6"/>
+      <circle class="dot" cx="352" cy="208" r="2.2"/>
+      <circle class="dot" cx="52" cy="196" r="2.2"/>
+    </svg>
+  </div>
+</header>
+
+<div class="wrap"><section id="s1" style="border-top:1px solid var(--rule)">
+  <p class="pull">算法把你<mark>点过、停过、划过</mark>的每一个动作都记下来，<br>然后只给你这一类。久了，你就以为<mark>世界只有这一类</mark>。</p>
+</section></div>
+
+<!-- ================= 01 定义 ================= -->
+<div class="wrap"><section id="s2">
+  <div class="h2row"><div class="h2num">01</div><h2>它到底是什么</h2></div>
+  <p class="dek">一句话版本，加三种"别搞混了"。</p>
+
+  <div style="display:grid;grid-template-columns:1fr;gap:26px">
+    <div style="border-left:3px solid var(--gold);padding-left:24px">
+      <p style="margin:0;font-size:16.5px;line-height:2;color:var(--ink-2)">
+        <b style="color:var(--ink)">算法茧房</b>，指在个性化推荐算法主导的信息环境里，平台依据你的历史行为持续投喂同质化内容，
+        使你的偏好被反复确认、异质信息被系统性过滤，认知视野逐步收窄、判断被单一视角锚定的现象。
+        关键词只有三个：<b style="color:var(--ink)">个性化</b>、<b style="color:var(--ink)">同质化</b>、<b style="color:var(--ink)">闭环</b>。
+      </p>
+    </div>
+
+    <div class="tblwrap"><table class="tbl">
+      <thead><tr><th>概念</th><th>谁在起作用</th><th>一句话记住</th></tr></thead>
+      <tbody>
+        <tr><td>信息茧房</td><td>你自己</td><td>我只挑我爱看的（选择性接触）</td></tr>
+        <tr><td>回音室效应</td><td>你的小圈子</td><td>圈里越聊越极端，因为没人反对</td></tr>
+        <tr><td>过滤气泡</td><td>平台</td><td>平台替我把世界先筛了一遍</td></tr>
+        <tr class="hl"><td>算法茧房</td><td>算法 + 你 + 圈子</td><td>三股力合起来织的壳，最紧的那一层</td></tr>
+      </tbody>
+    </table></div>
+    <p class="src">前三个概念分别源自桑斯坦《信息乌托邦》（2006）与帕里泽《The Filter Bubble》（2011）；"算法茧房"是中文语境对算法推荐环境下茧房现象的特指。</p>
+  </div>
+</section></div>
+
+<!-- ================= 02 模拟器 ================= -->
+<div class="wrap"><section id="s3">
+  <div class="h2row"><div class="h2num">02</div><h2>亲身体验一次被过滤</h2></div>
+  <p class="dek">下面 16 张卡片，代表你首页上可能出现的 16 种内容。拖动滑块提高"算法严格度"，看看世界怎么一点点变窄。</p>
+
+  <div class="sim">
+    <div class="simhead">
+      <h3>茧房模拟器</h3>
+      <div class="hint">拖动 → 观察消失的是哪一类</div>
+    </div>
+    <div class="slidrow">
+      <input id="strict" type="range" min="0" max="96" value="48" aria-label="算法严格度">
+      <div class="strictval"><span id="sv">48</span>%</div>
+    </div>
+    <div class="readout">
+      <div>你的首页还剩 <strong id="left">16</strong> / 16 种内容</div>
+      <div>信息多样性 <strong id="div">100</strong>%</div>
+    </div>
+    <div class="meter"><i id="meterbar"></i></div>
+
+    <div class="grid-cards" id="cards">
+      <div class="cc" data-a="96"><div class="t">减脂餐测评</div><div class="s">你点过 1 次</div></div>
+      <div class="cc" data-a="94"><div class="t">楼下那家黄焖鸡</div><div class="s">你点过 11 次</div></div>
+      <div class="cc" data-a="92"><div class="t">考研作息时间表</div><div class="s">完播率 100%</div></div>
+      <div class="cc" data-a="91"><div class="t">同一个博主的新视频</div><div class="s">你关注了 TA</div></div>
+      <div class="cc" data-a="90"><div class="t">减脂餐测评（第二条）</div><div class="s">高度相似</div></div>
+      <div class="cc" data-a="89"><div class="t">保健品软文</div><div class="s">你看完了 45 秒</div></div>
+      <div class="cc" data-a="88"><div class="t">露营装备清单</div><div class="s">收藏过</div></div>
+      <div class="cc" data-a="85"><div class="t">熬夜护肤急救</div><div class="s">点赞 3 次</div></div>
+      <div class="cc" data-a="70"><div class="t">AI 换脸教程</div><div class="s">好奇心点开过</div></div>
+      <div class="cc" data-a="45"><div class="t">室友的普通日常</div><div class="s">朋友发的</div></div>
+      <div class="cc" data-a="35"><div class="t">慢病用药科普（权威）</div><div class="s">你看得比较慢</div></div>
+      <div class="cc" data-a="25"><div class="t">基础医学论文解读</div><div class="s">有点长，划走了</div></div>
+      <div class="cc" data-a="18"><div class="t">冷门历史 / 博物</div><div class="s">你没点过</div></div>
+      <div class="cc" data-a="12"><div class="t">与你观点相反的社论</div><div class="s">你划走得很快</div></div>
+      <div class="cc" data-a="8"><div class="t">外国媒体的一篇报道</div><div class="s">你没点过</div></div>
+      <div class="cc" data-a="6"><div class="t">一个你完全陌生的领域</div><div class="s">算法认为你不感兴趣</div></div>
+    </div>
+
+    <div class="verdict" id="verdict">
+      <b>注意看最后四张。</b>它们不是"不好的内容"，只是"你没表现出兴趣"。算法把"没兴趣"读成了"不需要"——这就是茧房最日常的那一刀。
+    </div>
+  </div>
+</section></div>
+
+<!-- ================= 03 三步闭环 ================= -->
+<div class="wrap"><section id="s4">
+  <div class="h2row"><div class="h2num">03</div><h2>壳是怎么织出来的</h2></div>
+  <p class="dek">三步闭环。每一环单独看都很合理，合起来就成了茧。</p>
+
+  <div class="loop">
+    <div>
+      <div class="n">01</div>
+      <h3>采集：手指比嘴诚实</h3>
+      <p>停留 2.3 秒、完播、双击、划走的速度、第几秒退出……每个动作都被记成一条"偏好证据"。平台不需要你填问卷，也不需要你承认自己喜欢什么。</p>
+    </div>
+    <div>
+      <div class="n">02</div>
+      <h3>预测：算你"最可能看完"</h3>
+      <p>协同过滤（和你像的人还看了什么）、向量召回（这条内容和你的画像有多近）、强化学习（推对了就加权）。目标函数通常是<b>停留时长、完播率、互动率</b>——不是"你变聪明了没有"。</p>
+    </div>
+    <div>
+      <div class="n">03</div>
+      <h3>闭环：越准越窄</h3>
+      <p>投喂 → 强化偏好 → 更精准投喂。系统里几乎没有"负样本"：你从没机会告诉它"这个我没看过，但我想看"。朋友的转发再补一层社交同温层。</p>
+    </div>
+    <div class="closing">
+      <span>还有一层商业动机：</span><em>同质化内容成本低、完播率高、广告转化好 —— 所以"窄"是有经济回报的。</em>
+    </div>
+  </div>
+</section></div>
+
+<!-- ================= 04 数据 ================= -->
+<div class="wrap"><section id="s5">
+  <div class="h2row"><div class="h2num">04</div><h2>为什么现在才成为问题</h2></div>
+  <p class="dek">因为推荐流已经从"补充渠道"变成了多数人接收信息的主渠道。</p>
+
+  <div class="stats">
+    <div class="stat"><div class="v">11.08<small>亿</small></div><div class="k">我国网民规模（截至 2024 年 12 月）</div></div>
+    <div class="stat"><div class="v">10.40<small>亿</small></div><div class="k">短视频用户规模，占网民 93.8%</div></div>
+    <div class="stat"><div class="v">78.6<small>%</small></div><div class="k">互联网普及率</div></div>
+    <div class="stat"><div class="v">2.49<small>亿</small></div><div class="k">生成式 AI 产品用户规模</div></div>
+  </div>
+  <p class="src">数据来源：中国互联网络信息中心（CNNIC）《第 55 次中国互联网络发展状况统计报告》，2025 年 1 月发布。</p>
+
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:26px;margin-top:44px">
+    <div><div class="h2num" style="padding:0;margin-bottom:8px">2022.03.01</div>
+      <p style="margin:0;font-size:14px;color:var(--ink-2)">《互联网信息服务算法推荐管理规定》施行。中国是全球较早给推荐算法立规的国家，明确用户有"关闭算法推荐"的权利。</p></div>
+    <div><div class="h2num" style="padding:0;margin-bottom:8px">2024.11 - 2025.02</div>
+      <p style="margin:0;font-size:14px;color:var(--ink-2)">"清朗·网络平台算法典型问题治理"专项行动，把"同质化推送营造信息茧房""诱导沉迷"列为首要整治问题。</p></div>
+    <div><div class="h2num" style="padding:0;margin-bottom:8px">2026.11</div>
+      <p style="margin:0;font-size:14px;color:var(--ink-2)">"清朗·整治科普健康类网络谣言"专项行动启动，要求"严禁在榜单、推荐等位置推送科普健康类谣言信息"。</p></div>
+  </div>
+</section></div>
+
+<!-- ================= 05 专业视角 ================= -->
+<div class="wrap"><section id="s6">
+  <div class="h2row"><div class="h2num">05</div><h2>学制药的我，为什么在意这件事</h2></div>
+  <p class="dek">茧房在医药领域最贵的代价，不是"看法不同"，是"吃错药"。</p>
+
+  <div class="split">
+    <div>
+      <blockquote class="quote">
+        "严禁推送高度同质化内容诱导用户沉迷""不得将违法和不良信息记入用户标签并据以推送信息""规范设置'不感兴趣'等负反馈功能"。
+        <cite>——《关于开展"清朗·网络平台算法典型问题治理"专项行动的通知》，2024 年 11 月 12 日</cite>
+      </blockquote>
+      <blockquote class="quote">
+        "将普通食品、保健品包装成'神药'""编造'长期服用降压药会使血管变脆'等谣言""以'某类食物全是智商税'等极端化论断否定权威机构，甚至鼓动自我诊断、拒绝就医"。
+        <cite>——《"清朗·整治科普健康类网络谣言"专项行动》，2026 年 11 月</cite>
+      </blockquote>
+      <div class="card-note">
+        <h4>一个药学视角的判断</h4>
+        <p>患者因为一条推送擅自停药，临床上叫"用药非依从性"。它的后果不是"观点分歧"，而是血压反弹、血糖失控、耐药发生——不可逆的器官损伤。
+        所以算法茧房在健康领域不是内容质量问题，是<b>依从性问题</b>。</p>
+      </div>
+    </div>
+
+    <div>
+      <h3 style="font-size:16px;margin:0 0 6px;font-weight:900">四个具体场景</h3>
+      <ul class="risk">
+        <li><b>科研侧｜文献茧房。</b>课题常从一个课题组的老方向长出来，引文追踪和数据库推荐会把人锁在"自己这一派"里：只读本领域 Top 期刊、只做已验证的靶点。真实世界数据、临床药学、AI 制药的跨界证据，往往就在壳外面。</li>
+        <li><b>患者侧｜健康养生茧房。</b>慢病患者被"养生号"锁定后，推荐流里偏方、保健品、"神药"会越来越密。越焦虑越点，越点越推，越推越焦虑。</li>
+        <li><b>产业侧｜精准投放。</b>药品与保健品广告被推给"最可能转化的人"。对处方药这是合规红线，对保健品则是"精准围猎"，老年群体首当其冲。</li>
+        <li><b>破局侧｜制药本就是反茧房的行业。</b>一个分子要过 I/II/III 期临床，必须接受与自己预期相反的阴性结果。双盲、安慰剂对照、同行评议、可重复性——科学的制度设计，本质上就是一套强制"越界"的机制。</li>
+      </ul>
+      <p style="margin-top:20px;font-size:14.5px;color:var(--ink);font-weight:700;line-height:1.9">
+        专业给我最大的提醒：别用算法给你的"确定性"，替掉科学要求的那份"怀疑"。
+      </p>
+    </div>
+  </div>
+</section></div>
+
+<!-- ================= 06 自测 ================= -->
+<div class="wrap"><section id="s7">
+  <div class="h2row"><div class="h2num">06</div><h2>三分钟自测：你的壳有多厚</h2></div>
+  <p class="dek">连续三个晚上，各截图首页前 20 条内容，数一数：其中有多少条<b>来自你没关注的账号，并且观点/领域跟你原本不一样</b>。</p>
+
+  <div class="quiz">
+    <div class="fields">
+      <div class="qrow"><span>第 1 晚</span><input id="d1" type="number" min="0" max="20" placeholder="0" aria-label="第一晚异质条数"><i>/ 20 条</i></div>
+      <div class="qrow"><span>第 2 晚</span><input id="d2" type="number" min="0" max="20" placeholder="0" aria-label="第二晚异质条数"><i>/ 20 条</i></div>
+      <div class="qrow"><span>第 3 晚</span><input id="d3" type="number" min="0" max="20" placeholder="0" aria-label="第三晚异质条数"><i>/ 20 条</i></div>
+      <div style="margin-top:6px"><button id="calc">算一下我的异质率</button></div>
+    </div>
+    <div class="qout" id="qout">
+      <span class="big">—<small>%</small></span>
+      填完三天的数字，点左边按钮。<br>低于 10% 说明你的首页已经相当窄；超过 30% 算比较开阔。
+    </div>
+  </div>
+  <p class="src" style="margin-top:16px">说明：这是我给自己设计的一个低成本观测法——把抽象概念变成可数、可记录、可比较的数字。第一次测的时候，我三晚加起来只有 3 条。</p>
+</section></div>
+
+<!-- ================= 07 破茧 ================= -->
+<div class="wrap"><section id="s8">
+  <div class="h2row"><div class="h2num">07</div><h2>五个动作，把壳拆开一条缝</h2></div>
+  <p class="dek">不用卸载 App，不用回到纸质时代。茧房不是"要不要用手机"的问题，是"由谁来定你的输入"的问题。</p>
+
+  <div class="five">
+    <div><div class="i">01</div><h4>多踩刹车，少踩油门</h4><p>"不感兴趣"是给算法踩刹车，点赞是踩油门。前者几乎没人用，所以它格外有效。</p></div>
+    <div><div class="i">02</div><h4>定期清标签</h4><p>去设置里删除兴趣标签；找一天关掉个性化推荐，看看首页长什么样。</p></div>
+    <div><div class="i">03</div><h4>换池子取样</h4><p>同一个话题，去三个不同平台各搜一次。差异本身就是信息。</p></div>
+    <div><div class="i">04</div><h4>关注"不舒服但讲理"的人</h4><p>刻意留 2–3 个观点和你不同、但论证严谨的账号。不是为了认同，是为了校准。</p></div>
+    <div><div class="i">05</div><h4>给信息上溯源</h4><p>健康类内容先问三句：谁说的？有原始文献吗？他是不是在卖我什么？</p></div>
+  </div>
+</section></div>
+
+<!-- ================= 08 三种表达 ================= -->
+<div class="wrap"><section id="s9">
+  <div class="h2row"><div class="h2num">08</div><h2>换个说法，讲给不同的人听</h2></div>
+  <p class="dek">同一个概念，四种场合四种讲法。</p>
+
+  <div class="tabs" role="tablist">
+    <button role="tab" aria-selected="true" data-p="p1">小红书文案</button>
+    <button role="tab" aria-selected="false" data-p="p2">段子</button>
+    <button role="tab" aria-selected="false" data-p="p3">60 秒口播</button>
+    <button role="tab" aria-selected="false" data-p="p4">课堂一句话</button>
+  </div>
+
+  <div class="panel on" id="p1">
+    <div class="xhs">
+      <div class="ttl">救命，我的手机好像把我关进了一个小盒子😭</div>
+      <p>姐妹们有没有这种感觉——</p>
+      <p>你只是随手点开一个"减脂餐"，从此首页就只有减脂餐🍗<br>
+      你点了一次"考研"，从此全世界都在考研📚<br>
+      你搜了一次"失眠"，从此每条视频都在说你睡不着🌙</p>
+      <p>这不是巧合，这叫<b>算法茧房</b>🕸️<br>
+      简单说：算法把你爱看的全堆给你，把你不爱看的全藏起来。<br>
+      你以为你在刷世界，其实世界被刷成了你的样子。</p>
+      <p>三个亲测有效的破茧小动作👇<br>
+      ① 别只点赞，多用"不感兴趣"（这是给算法踩刹车）<br>
+      ② 每周去另一个平台搜同一个词，看看别人怎么说<br>
+      ③ 健康类内容先问三句：谁说的？有文献吗？他想卖我什么？</p>
+      <p>最后一句有点扎心：<br>
+      你刷到的"所有人都在这么想"，可能只是"所有人里算法挑给你的那一小撮"。</p>
+      <div class="tags">#算法茧房 #信息茧房 #数字素养 #冷知识 #自我成长</div>
+    </div>
+  </div>
+
+  <div class="panel" id="p2">
+    <p>食堂有个窗口，阿姨特别懂你。</p>
+    <p>你第一次说"多放辣"，从此她每次见你都多放一勺；<br>
+    你嫌青菜苦，从此你碗里再没出现过青菜。</p>
+    <p>一年后你去体检，医生说你缺维生素。</p>
+    <p>你委屈地说："可我这一年吃的，全都是我爱吃的啊。"</p>
+    <p class="tagline">算法就是那个阿姨。她没错，她只是太听你的话了。</p>
+  </div>
+
+  <div class="panel" id="p3">
+    <p><b>【钩子】</b>你有没有过这种体验：明明是你自己在刷手机，却感觉被手机安排得明明白白？</p>
+    <p><b>【现象】</b>点开一次"露营"，接下来一周全是帐篷；搜过一次"失眠"，全网都开始教你睡觉。</p>
+    <p><b>【概念】</b>这叫算法茧房——算法把你点过、停过、划过的东西记下来，然后只给你这一类，最后你被裹进一个越来越舒服、越来越窄的壳里。</p>
+    <p><b>【关键】</b>注意，它的目标不是"让你更懂世界"，是"让你多待一会儿"。这两个目标，很多时候是反的。</p>
+    <p><b>【代价】</b>你以为你看到了大家的共识，其实你看到的是算法替你筛出来的那一小撮人。</p>
+    <p><b>【方法】</b>三招：一，别只点赞，多用"不感兴趣"；二，同一个话题，去三个不同平台搜一次；三，健康类内容先问三句——谁说的、有文献吗、他想卖我什么。</p>
+    <p class="tagline">茧房最狠的地方不是关住你，是让你觉得外面没什么好看的。</p>
+  </div>
+
+  <div class="panel" id="p4">
+    <p style="font-size:19px;font-family:'Noto Serif SC',serif;font-weight:700;line-height:1.9">
+      "算法茧房：算法只喂你爱吃的，久了你就以为全世界只有这一道菜。"
+    </p>
+    <p class="src">—— 课堂 10 秒版，适用于老师提问、小组汇报开场。</p>
+  </div>
+</section></div>
+
+<!-- ================= 参考资料 ================= -->
+<div class="wrap"><section id="s10">
+  <div class="h2row"><div class="h2num">09</div><h2>资料来源</h2></div>
+  <ol class="refs">
+    <li>国家互联网信息办公室, 工业和信息化部, 公安部, 国家市场监督管理总局. 互联网信息服务算法推荐管理规定[Z]. 2021-11-16 审议通过, 2022-03-01 施行. <a href="https://www.cac.gov.cn/2022-01/04/c_1642894606364259.htm" target="_blank" rel="noopener">cac.gov.cn</a></li>
+    <li>中国互联网络信息中心（CNNIC）. 第 55 次中国互联网络发展状况统计报告[R]. 2025-01.</li>
+    <li>中央网络安全和信息化委员会办公室秘书局, 等. 关于开展"清朗·网络平台算法典型问题治理"专项行动的通知[Z]. 2024-11-12. <a href="https://www.cac.gov.cn/2024-11/24/c_1734143936205514.htm" target="_blank" rel="noopener">cac.gov.cn</a></li>
+    <li>中央网信办. 中央网信办持续加强信息推荐算法治理[EB/OL]. 2025-05-22. <a href="https://www.cac.gov.cn/2025-05/22/c_1749536203490537.htm" target="_blank" rel="noopener">cac.gov.cn</a></li>
+    <li>中央网信办. 中央网信办部署开展"清朗·整治科普健康类网络谣言"专项行动[EB/OL]. 2026-11-06. <a href="https://www.cac.gov.cn/2026-11/06/c_1795719652932799.htm" target="_blank" rel="noopener">cac.gov.cn</a></li>
+    <li>CINELLI M, MORALES G D F, GALEZZI A, et al. The echo chamber effect on social media[J]. Proceedings of the National Academy of Sciences, 2021, 118(9): e2023301118. DOI:10.1073/pnas.2023301118.</li>
+    <li>PARISER E. The Filter Bubble: What the Internet Is Hiding from You[M]. New York: Penguin Press, 2011.</li>
+    <li>桑斯坦. 信息乌托邦：众人如何生产知识[M]. 毕竞悦, 译. 北京: 法律出版社, 2008.</li>
+  </ol>
+</section></div>
+
+<footer class="wrap">
+  <div><b>算法茧房 · 一页看懂</b><br>人工智能导引 · 实验一：AI 辅助文本生成与优化</div>
+  <div class="foot-row">
+    <div>作者：<b>甘佳璇</b> · 生命科学学院 · 制药 262</div>
+    <div>单文件网页 · 无外部依赖 · 可离线打开</div>
+  </div>
+</footer>
+
+<script>
+/* ---------- 滚动进度 ---------- */
+var bar=document.getElementById('bar');
+window.addEventListener('scroll',function(){
+  var h=document.documentElement;
+  var p=h.scrollTop/(h.scrollHeight-h.clientHeight||1);
+  bar.style.width=(p*100)+'%';
+},{passive:true});
+
+/* ---------- 茧房模拟器 ---------- */
+(function(){
+  var strict=document.getElementById('strict'),
+      sv=document.getElementById('sv'),
+      left=document.getElementById('left'),
+      div=document.getElementById('div'),
+      mb=document.getElementById('meterbar'),
+      verdict=document.getElementById('verdict'),
+      cards=[].slice.call(document.querySelectorAll('#cards .cc'));
+
+  function render(){
+    var t=+strict.value, n=0;
+    cards.forEach(function(c){
+      var a=+c.getAttribute('data-a');
+      if(a>=t){c.classList.remove('gone');n++;}
+      else{c.classList.add('gone');}
+    });
+    var pct=Math.round(n/cards.length*100);
+    sv.textContent=t;
+    left.textContent=n;
+    div.textContent=pct;
+    mb.style.width=pct+'%';
+    var msg;
+    if(pct>=90) msg='<b>现在的你还在壳外。</b>还能看见冷门的历史、和你不同观点的社论、看不懂的论文。珍惜这一段。';
+    else if(pct>=60) msg='<b>开始收窄了。</b>被过滤掉的是"你划走得比较快"的那几类——注意，是"划得快"，不是"不好"。';
+    else if(pct>=35) msg='<b>壳已经成形。</b>慢病用药科普、基础医学论文、陌生领域都消失了。它们没做错什么，只是还没等到你的那 2.3 秒。';
+    else if(pct>=15) msg='<b>只剩同款。</b>减脂餐、黄焖鸡、同一个博主。你以为世界就是这个样子，因为别的都被算法收走了。';
+    else msg='<b>完美的茧。</b>只剩一条内容，和一个认为"所有人都在这么想"的你。这不是极端假设——2024 年专项行动整治的第一条，就是"同质化推送营造信息茧房"。';
+    verdict.innerHTML=msg;
+  }
+  strict.addEventListener('input',render);
+  render();
+})();
+
+/* ---------- 自测计算 ---------- */
+(function(){
+  var btn=document.getElementById('calc'),out=document.getElementById('qout');
+  btn.addEventListener('click',function(){
+    var v=['d1','d2','d3'].map(function(id){
+      var x=parseInt(document.getElementById(id).value,10);
+      return isNaN(x)?0:Math.max(0,Math.min(20,x));
+    });
+    var total=v[0]+v[1]+v[2], rate=total/60*100;
+    var txt;
+    if(rate>=30) txt='你的首页还比较开阔。保持"换池子取样"的习惯，别让它慢慢收拢。';
+    else if(rate>=10) txt='已经明显偏窄了。你刷到的绝大多数内容，是算法替你筛过的同温层。';
+    else txt='壳相当厚。你可能已经很久没在首页上遇见"意料之外"了——试试多用"不感兴趣"，并主动关注 2 个不同立场的账号。';
+    out.innerHTML='<span class="big">'+rate.toFixed(1)+'<small>%</small></span>'+
+      '三晚共 60 条内容里，只有 <b>'+total+'</b> 条是"新的、不一样的"。<br>'+txt;
+  });
+})();
+
+/* ---------- Tabs ---------- */
+(function(){
+  var btns=[].slice.call(document.querySelectorAll('.tabs button'));
+  btns.forEach(function(b){
+    b.addEventListener('click',function(){
+      btns.forEach(function(x){x.setAttribute('aria-selected','false');});
+      b.setAttribute('aria-selected','true');
+      [].slice.call(document.querySelectorAll('.panel')).forEach(function(p){p.classList.remove('on');});
+      document.getElementById(b.getAttribute('data-p')).classList.add('on');
+    });
+  });
+})();
+</script>
+</body>
+</html>
